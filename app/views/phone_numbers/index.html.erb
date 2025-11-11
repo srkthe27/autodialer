@@ -1,0 +1,47 @@
+<h1>Upload or Paste Numbers</h1>
+
+<%= form_with url: upload_phone_numbers_path, local: true, multipart: true do |f| %>
+  <div>
+    <label>Paste phone numbers (one per line)</label><br>
+    <%= text_area_tag :numbers_text, nil, rows: 10, cols: 40 %>
+  </div>
+
+  <div>
+    <label>Or upload CSV file</label><br>
+    <%= file_field_tag :csv_file %>
+  </div>
+
+  <%= f.submit "Upload", class: "btn btn-primary" %>
+<% end %>
+
+<hr>
+
+<h2>Saved Phone Numbers</h2>
+<table border="1">
+  <tr>
+    <th>Number</th>
+    <th>Status</th>
+    <th>Consent</th>
+    <th>Actions</th>
+  </tr>
+  <% @phone_numbers.each do |num| %>
+    <tr>
+      <td><%= num.number %></td>
+      <td><%= num.status %></td>
+      <td><%= num.consent ? "✅" : "❌" %></td>
+      <td>
+        <% unless num.consent %>
+          <%= button_to "Give Consent", consent_phone_number_path(num), method: :patch %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<hr>
+
+<!-- ✅ Add this button below the table -->
+<%= button_to "Start Calling Consented Numbers",
+              start_calls_phone_numbers_path,
+              method: :post,
+              class: "btn btn-success" %>
